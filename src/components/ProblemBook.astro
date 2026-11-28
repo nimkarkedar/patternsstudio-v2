@@ -13,32 +13,40 @@ interface Props { items: Item[] }
 const { items } = Astro.props;
 const n = items.length;
 
-// Every page in reading order, numbered like a book: problem i = 2i+1, answer i = 2i+2.
-type Page = { kind: 'problem' | 'answer'; index: number; total: number; item: Item; folio: number };
-const pages: Page[] = items.flatMap((item, i) => [
-  { kind: 'problem', index: i, total: n, item, folio: 2 * i + 1 },
-  { kind: 'answer', index: i, total: n, item, folio: 2 * i + 2 },
-] as Page[]);
+// Every page in reading order, numbered like a book: problem i = 2i+1, answer i = 2i+2,
+// then a last spread: "Did any of these sound familiar?" (left) + Let's talk (right) (Kedar 2026-11-28).
+type Page = { kind: 'problem' | 'answer' | 'close' | 'talk'; index: number; total: number; item?: Item; folio: number };
+const pages: Page[] = [
+  ...items.flatMap((item, i) => [
+    { kind: 'problem', index: i, total: n, item, folio: 2 * i + 1 },
+    { kind: 'answer', index: i, total: n, item, folio: 2 * i + 2 },
+  ] as Page[]),
+  { kind: 'close', index: n, total: n, folio: 2 * n + 1 },
+  { kind: 'talk', index: n, total: n, folio: 2 * n + 2 },
+];
+const spreads = pages.length / 2;
+// Phones: no separate Let's talk page; the button sits on the close page.
+const phonePages = pages.filter((pg) => pg.kind !== 'talk').map((pg) => (pg.kind === 'close' ? { ...pg, withTalk: true } : pg));
 ---
 <div class="book" data-book>
   {/* From 48rem: open book. Leaf k = answer k on its front (right), problem k+1 on its back (left). */}
   <div class="cover spread" data-view="spread">
     <div class="pages">
       <BookPage {...pages[0]} class="left base" />
-      {items.slice(0, -1).map((_, k) => (
+      {Array.from({ length: spreads - 1 }, (_, k) => (
         <div class="leaf" data-leaf>
           <BookPage {...pages[2 * k + 1]} class="face right" />
           <BookPage {...pages[2 * k + 2]} class="face back left" />
         </div>
       ))}
-      <BookPage {...pages[2 * n - 1]} class="right base" />
+      <BookPage {...pages[pages.length - 1]} class="right base" />
     </div>
   </div>
 
   {/* Phones: one page at a time; every page but the last is a leaf that turns away. */}
   <div class="cover single" data-view="single">
     <div class="pages">
-      {pages.map((pg, j) => j < pages.length - 1
+      {phonePages.map((pg, j) => j < phonePages.length - 1
         ? <div class="leaf" data-leaf><BookPage {...pg} class="face right" /></div>
         : <BookPage {...pg} class="right base" />)}
     </div>
@@ -191,6 +199,7 @@ const pages: Page[] = items.flatMap((item, i) => [
     // Click the left page to go back, the right page to go on (phones: the left third goes back).
     for (const m of ['spread', 'single'] as Mode[]) {
       views[m].addEventListener('click', (e) => {
+        if ((e.target as Element).closest('a, button')) return; // the Let's talk button and email link just work
         const r = views[m].getBoundingClientRect();
         go(e.clientX < r.left + r.width * (m === 'spread' ? 0.5 : 0.33) ? -1 : 1);
       });
