@@ -2,7 +2,7 @@
 
 Portfolio + services site for Patterns Studio (Singapore). Astro, static, token-driven design system.
 
-- **Preview:** https://nimkarkedar.github.io/patternsstudio-v2/ (noindex; rebuilt on every push to `main`)
+- **Live:** https://patternsstudio.co (rebuilt and deployed by GitHub Actions on every push to `main`)
 - **Posts:** written in Notion ("Patterns Work Blog Posts"), converted to Markdown in `src/content/work/`
 - **Notes & decisions:** [CLAUDE.md](CLAUDE.md)
 
