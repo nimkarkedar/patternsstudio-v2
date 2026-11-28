@@ -5,17 +5,44 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { pageSeo } from '../data/seo';
 import Hero from '../components/Hero.astro';
 import Actions from '../components/Actions.astro';
-import ProblemList from '../components/ProblemList.astro';
+import ProblemBook from '../components/ProblemBook.astro';
 import IconGrid from '../components/IconGrid.astro';
 import { routes, labels } from '../data/site';
 
-// Kedar's words, verbatim (typos stay until he fixes them).
+// The book (Kedar, 2026-11-28): problem → real problem (12–15 words) → solution (15–20 words).
+// One page per service, in the same order as the grid below ("In other words, we do"), so the two stay in sync.
+// #1 grew from Kedar's text; the rest are Claude's, for his review.
 const problems = [
-  { problem: 'Because of AI, our product looks like every other product on the market.', solution: 'Design system + brand identity', icon: 'identity' },
-  { problem: 'We have leaky funnels, slow adoption and low conversion.', solution: 'UI and UX optimisation + storytelling', icon: 'optimise' },
-  { problem: 'We’ve grown too fast. Our product looks incoherent.', solution: 'Design system', icon: 'system' },
-  { problem: 'Users and clients are unclear about what we offer.', solution: 'Product marketing + brand communication + storytelling', icon: 'marketing' },
-  { problem: 'We want to adopt AI and grow.', solution: 'Design advisory', icon: 'advisory' },
+  { // Brand and communication design
+    problem: 'Our product looks and sounds like everyone else’s.',
+    real: 'AI made building easy, so everyone ships the same templates, fonts and phrases.',
+    solution: 'A brand identity, design system and story, built on what’s true to your business and owned by your team.',
+  },
+  { // Product and experience design, with prototyping
+    problem: 'People visit, but they don’t sign up.',
+    real: 'Somewhere between the first screen and sign-up, people get confused, bored or unconvinced.',
+    solution: 'We find where people drop off, prototype better flows, test them with real users and measure what changes.',
+  },
+  { // MVP and go-to-market design
+    problem: 'We have an idea and a launch date. Nothing else yet.',
+    real: 'Teams spend months polishing features before they know if anyone wants them.',
+    solution: 'We shape the smallest product worth launching, design it fast and plan how it reaches its first customers.',
+  },
+  { // Growth and design advisory
+    problem: 'We’re growing, but design can’t keep up.',
+    real: 'Without a senior design lead, decisions get made late, by committee, or not at all.',
+    solution: 'We sit with your leadership as a design partner: setting direction, reviewing work and helping you hire well.',
+  },
+  { // AI transformation of your business
+    problem: 'We know we need AI. We don’t know where to start.',
+    real: 'AI is everywhere, but few teams know where it actually helps their business.',
+    solution: 'We find where AI saves time or improves your product, then test the best ideas and build them in.',
+  },
+  { // Workshops that level up teams and the C-suite
+    problem: 'Our team is good. It could be much better.',
+    real: 'Teams learn on the job, so habits stick and new skills like AI arrive slowly.',
+    solution: 'Hands-on workshops for designers, product teams and leaders, built around your own product and problems.',
+  },
 ];
 
 const services = [
@@ -37,7 +64,7 @@ const services = [
 
   <div class="container page">
     <section aria-label="Problems we solve">
-      <ProblemList items={problems} problemLabel="Problem / Situation" solutionLabel="Probable solution (we provide)" phoneLabel="Problem → Our solution" />
+      <ProblemBook items={problems} />
     </section>
 
     <section aria-labelledby="called">

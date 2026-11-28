@@ -1,0 +1,212 @@
+---
+// Services: the problems as a small book (Kedar, 2026-11-28; replaces the ProblemList table on /services).
+// After his book reference, minus the orange: dark navy cover, ivory pages. Left page = "1/5 — Problem" + the problem;
+// right page = "Real problem" + "Solution" (Kedar's structure, second pass 2026-11-28). Pages: BookPage.astro.
+// Click a page (or ← →) and it turns. From 48rem: an open book, two pages side by side, the right page turns over
+// to the left. Phones: one page at a time, problem then answer, each page turns away to the left. Site type styles only.
+// Motion approved by Kedar 2026-11-28 (CLAUDE.md → Motion). Reduced motion: pages change instantly.
+import BookPage from './BookPage.astro';
+import { labels } from '../data/site';
+
+interface Item { problem: string; real: string; solution: string }
+interface Props { items: Item[] }
+const { items } = Astro.props;
+const n = items.length;
+
+// Every page in reading order, numbered like a book: problem i = 2i+1, answer i = 2i+2.
+type Page = { kind: 'problem' | 'answer'; index: number; total: number; item: Item; folio: number };
+const pages: Page[] = items.flatMap((item, i) => [
+  { kind: 'problem', index: i, total: n, item, folio: 2 * i + 1 },
+  { kind: 'answer', index: i, total: n, item, folio: 2 * i + 2 },
+] as Page[]);
+---
+<div class="book" data-book>
+  {/* From 48rem: open book. Leaf k = answer k on its front (right), problem k+1 on its back (left). */}
+  <div class="cover spread" data-view="spread">
+    <div class="pages">
+      <BookPage {...pages[0]} class="left base" />
+      {items.slice(0, -1).map((_, k) => (
+        <div class="leaf" data-leaf>
+          <BookPage {...pages[2 * k + 1]} class="face right" />
+          <BookPage {...pages[2 * k + 2]} class="face back left" />
+        </div>
+      ))}
+      <BookPage {...pages[2 * n - 1]} class="right base" />
+    </div>
+  </div>
+
+  {/* Phones: one page at a time; every page but the last is a leaf that turns away. */}
+  <div class="cover single" data-view="single">
+    <div class="pages">
+      {pages.map((pg, j) => j < pages.length - 1
+        ? <div class="leaf" data-leaf><BookPage {...pg} class="face right" /></div>
+        : <BookPage {...pg} class="right base" />)}
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="arrows">
+      <button class="arrow" type="button" aria-label={labels.previous} data-book-prev disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+      <button class="arrow" type="button" aria-label={labels.next} data-book-next>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .book { max-width: var(--width-book); margin-inline: auto; }
+
+  /* The navy cover shows round the pages. */
+  .cover {
+    background: var(--color-book-cover);
+    padding: var(--rhythm-book-cover);
+    border-radius: var(--radius-book);
+    box-shadow: var(--shadow-book);
+  }
+  .spread { display: none; }
+
+  /* Under the pages: thin ivory lines = the stacked page edges on the outer side(s). */
+  .pages {
+    display: grid;
+    perspective: var(--motion-page-depth);
+    background: repeating-linear-gradient(90deg,
+      var(--color-book-page) 0 var(--line-width),
+      var(--color-book-edge) var(--line-width) calc(var(--line-width) * 2));
+  }
+  .single .pages { padding-right: var(--size-book-edge); overflow: hidden; }
+
+  .book :global(.page) {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    min-height: var(--size-book-page-h);
+    padding: var(--rhythm-book-page);
+    background-color: var(--color-book-page);
+    color: var(--color-on-surface);
+    cursor: pointer;
+    user-select: none;
+  }
+  /* Shade where each page curves into the spine. */
+  .book :global(.right) { background-image: linear-gradient(90deg, var(--color-book-spine), transparent 8%); }
+  .book :global(.left) { background-image: linear-gradient(270deg, var(--color-book-spine), transparent 8%); }
+
+  .leaf {
+    grid-area: 1 / 1;
+    display: grid;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform var(--motion-page-flip) var(--ease-page-flip);
+  }
+  .leaf.flipped { transform: rotateY(-180deg); }
+  .book :global(.face) { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .book :global(.back) { transform: rotateY(180deg); }
+  .single .leaf.flipped { pointer-events: none; }
+
+
+  /* ← → under the book, as under the post story cards. */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: var(--rhythm-story-arrows);
+  }
+  .arrows { display: flex; gap: var(--rhythm-action-pair); }
+  .arrow {
+    display: grid;
+    place-items: center;
+    width: var(--size-cue);
+    height: var(--size-cue);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-on-page);
+    box-shadow: inset 0 0 0 var(--line-width) var(--color-line-on-page);
+  }
+  .arrow:hover:not(:disabled) { background: var(--color-ghost-hover); }
+  .arrow:disabled { color: var(--color-line-on-page); cursor: default; }
+  .arrow svg { width: var(--size-cue-icon); height: var(--size-cue-icon); }
+
+  @media (min-width: 48rem) {
+    .single { display: none; }
+    .spread { display: block; }
+    .spread .pages { grid-template-columns: 1fr 1fr; padding-inline: var(--size-book-edge); }
+    .book :global(.page) { min-height: 0; aspect-ratio: var(--ratio-book-page); }
+    .spread :global(.left.base) { grid-area: 1 / 1; }
+    .spread :global(.right.base), .spread .leaf { grid-area: 1 / 2; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .leaf { transition: none; }
+  }
+</style>
+
+<script>
+  const wide = matchMedia('(min-width: 48rem)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  type Mode = 'spread' | 'single';
+
+  for (const book of document.querySelectorAll<HTMLElement>('[data-book]')) {
+    const views = {
+      spread: book.querySelector<HTMLElement>('[data-view="spread"]')!,
+      single: book.querySelector<HTMLElement>('[data-view="single"]')!,
+    };
+    const leaves = (m: Mode) => [...views[m].querySelectorAll<HTMLElement>('[data-leaf]')];
+    const prev = book.querySelector<HTMLButtonElement>('[data-book-prev]')!;
+    const next = book.querySelector<HTMLButtonElement>('[data-book-next]')!;
+    // How many leaves have turned. Spread: one leaf per question; single: one per page.
+    const state: Record<Mode, number> = { spread: 0, single: 0 };
+    const mode = (): Mode => (wide.matches ? 'spread' : 'single');
+
+    const render = (m: Mode, turning?: HTMLElement) => {
+      const ls = leaves(m);
+      const at = state[m];
+      ls.forEach((leaf, k) => {
+        const flipped = k < at;
+        leaf.classList.toggle('flipped', flipped);
+        // Turned leaves stack up on the left (latest on top); the rest on the right (next on top).
+        // The leaf in motion rides above both until it lands.
+        leaf.style.zIndex = String(leaf === turning ? 3 * ls.length : flipped ? k + 1 : 2 * ls.length - k);
+      });
+      if (m !== mode()) return;
+      prev.disabled = at === 0;
+      next.disabled = at === ls.length;
+    };
+
+    const go = (step: 1 | -1) => {
+      const m = mode();
+      const ls = leaves(m);
+      const to = state[m] + step;
+      if (to < 0 || to > ls.length) return;
+      const turning = ls[step > 0 ? state[m] : to];
+      state[m] = to;
+      render(m, turning);
+      if (still.matches) render(m);
+      else turning.addEventListener('transitionend', () => render(m), { once: true });
+    };
+
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    // Click the left page to go back, the right page to go on (phones: the left third goes back).
+    for (const m of ['spread', 'single'] as Mode[]) {
+      views[m].addEventListener('click', (e) => {
+        const r = views[m].getBoundingClientRect();
+        go(e.clientX < r.left + r.width * (m === 'spread' ? 0.5 : 0.33) ? -1 : 1);
+      });
+    }
+    book.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') go(-1);
+      if (e.key === 'ArrowRight') go(1);
+    });
+    // Keep the place when the screen crosses 48rem.
+    wide.addEventListener('change', () => {
+      if (wide.matches) state.spread = Math.floor(state.single / 2);
+      else state.single = state.spread * 2;
+      render('spread');
+      render('single');
+    });
+    render('spread');
+    render('single');
+  }
+</script>

@@ -284,7 +284,28 @@
   --opacity-client-logo: 0.7;                                /* /reviews logos: quieter than white (MacBook Air - 33) */
   --rhythm-logo-grid-row: clamp(var(--space-6), 4vw, var(--space-8)); /* 32 → 48 between rows of /reviews logos (tiles carry their own padding) */
 
+  /* ── Services flip book (Kedar, 2026-11-28): dark navy cover, ivory pages, after his book reference minus the orange ── */
+  --color-book-cover: #1f2d6b;                                          /* navy (Kedar 2026-11-28: #141c3d read as black on the brand blue) */
+  --color-book-page: #fbf8f0;                                           /* soft ivory; ink on it ≈17:1 ✓ */
+  --color-book-edge: #e6dfcf;                                           /* the stacked page edges */
+  --color-on-book-muted: var(--grey-600);                               /* page numbers: 4.9:1 on ivory ✓ */
+  --color-book-spine: color-mix(in srgb, var(--ink-900) 16%, transparent); /* shade where a page curves into the spine */
+  --width-book: 62rem;                                                  /* 992: the open book, from 48rem */
+  --rhythm-book-cover: var(--space-2);                                  /* navy showing round the pages (8; desktop 12) */
+  --rhythm-book-page: var(--space-5);                                   /* page margins (24; desktop 48) */
+  --rhythm-book-answer: var(--space-7);                                 /* right page: Real problem → Solution (40; Kedar 2026-11-28, was 24) */
+  --size-book-edge: var(--space-1);                                     /* stacked page edges at the outer side (4; desktop 8) */
+  --size-book-page-h: 26rem;                                            /* page height on phones (416); longer text makes it taller */
+  --ratio-book-page: 3 / 4;                                             /* each page from 48rem; text can make it taller */
+  --radius-book: var(--space-2);                                        /* cover corners (8) */
+  --shadow-book:
+    0 var(--space-2) var(--space-5) calc(var(--space-2) * -1) color-mix(in srgb, var(--ink-900) 30%, transparent),
+    0 var(--space-6) var(--space-9) calc(var(--space-4) * -1) color-mix(in srgb, var(--ink-900) 45%, transparent);
+
   /* ── Motion: ONLY what Kedar has approved. Add nothing here unasked. ── */
+  --motion-page-flip: 800ms;                                 /* Services book: a page turns on click (Kedar, 2026-11-28) */
+  --ease-page-flip: cubic-bezier(0.45, 0.05, 0.25, 1);       /* lifts slowly, falls softly */
+  --motion-page-depth: 2400px;                               /* perspective for the page turn */
   /* /work card hover ("elegant, like Apple"): slow, soft rise + deeper shadow. */
   --motion-lift: 500ms;        /* /work card hover */
   --motion-sheet-cover: 450ms;  /* /work → post: white sheet rises over the page (Kedar, 2026-11-06) */
@@ -360,6 +381,9 @@
     --size-service-icon: 2.75rem;
     --size-solution-icon: 2rem; /* 32 */
     --size-toggle: var(--size-expand);
+    --rhythm-book-cover: var(--space-3);
+    --rhythm-book-page: var(--space-8);
+    --size-book-edge: var(--space-2);
   }
 }
 

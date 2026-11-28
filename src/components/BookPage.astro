@@ -1,0 +1,37 @@
+---
+// One page of the Services book (ProblemBook). Kedar 2026-11-28:
+// problem page (left)  = "1/5 — Problem" over the problem;
+// answer page (right)  = "Real problem" (12–15 words), then "Solution" (15–20 words).
+interface Props {
+  kind: 'problem' | 'answer';
+  index: number;          // 0-based
+  total: number;
+  item: { problem: string; real: string; solution: string };
+  folio: number;          // page number, bottom corner
+  class?: string;
+}
+const { kind, index, total, item, folio, class: cls } = Astro.props;
+---
+<div class:list={['page', cls]}>
+  {kind === 'problem' ? (
+    <div class="body">
+      <p class="t-p-bold label">{`${index + 1}/${total} — Problem`}</p>
+      <p class="t-h3">{item.problem}</p>
+    </div>
+  ) : (
+    <div class="body">
+      <p class="t-p-bold">Real problem</p>
+      <p class="t-p">{item.real}</p>
+      <p class="t-p-bold next">Solution</p>
+      <p class="t-p">{item.solution}</p>
+    </div>
+  )}
+  <p class="t-small folio">{folio}</p>
+</div>
+
+<style>
+  .label { margin-bottom: var(--rhythm-stack); }
+  .next { margin-top: var(--rhythm-book-answer); }
+  .folio { margin-top: auto; padding-top: var(--rhythm-book-answer); color: var(--color-on-book-muted); }
+  .right .folio { text-align: end; }
+</style>
