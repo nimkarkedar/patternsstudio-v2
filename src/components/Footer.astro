@@ -1,6 +1,6 @@
 ---
 // Footer (Kedar 2026-11-16: "left and right, basic context"). Left = who we are: company, Singapore, UEN.
-// Right = where to go: Patterns tl;dr (/overview) and the studio's LinkedIn mark.
+// Right = where to go: Patterns in Short (/overview, Kedar 2026-11-28) and the studio's LinkedIn mark.
 // Phones: the two groups stack, both on the left edge. From 48rem: one row, pushed to either side.
 import { site, labels, routes } from '../data/site';
 import { linkedinPath } from '../icons/linkedin';
@@ -14,9 +14,7 @@ import { linkedinPath } from '../icons/linkedin';
     <span>{site.uen}</span>
   </p>
   <nav class="links" aria-label="Footer">
-    {/* Patterns tl;dr hidden (Kedar 2026-11-19). To bring it back: uncomment, and rename src/pages/_overview.astro → overview.astro.
     <a class="overview" href={routes.overview}>{labels.overview}</a>
-    */}
     <a class="linkedin" href={site.linkedin} target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={linkedinPath} /></svg>
       <span class="visually-hidden">{labels.studioOnLinkedIn} ({labels.newTab})</span>

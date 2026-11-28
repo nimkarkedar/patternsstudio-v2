@@ -1,0 +1,128 @@
+---
+// /overview — "Patterns in Short". The one page sent to a prospect we may never have met
+// (WhatsApp, LinkedIn intros) instead of a deck or a PDF. Footer link only, not in the nav.
+// Content: Kedar's one-pager (2026-11-28). Kedar 2026-11-28: one style for headings (.t-p-bold), one for body (.t-p),
+// short bullet points. Only the page title is bigger. White under the blue header, one reading column (--width-post),
+// hairlines between sections.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import { pageSeo } from '../data/seo';
+import { routes, site, linkedin, labels } from '../data/site';
+
+const sections = [
+  { heading: 'We are', points: [
+    'Two senior designers',
+    'We work directly with you and your customers',
+    'Live sites, design systems and messaging playbooks in 4 to 6 weeks',
+    'AI as the tool, not the brain',
+  ] },
+  { heading: 'We do', groups: [
+    { heading: 'Brand & Experience', points: [
+      'Identity and visual systems',
+      'Websites',
+      'Product design, UX and user journeys',
+    ] },
+    { heading: 'Communication & Storytelling', points: [
+      'Positioning and messaging',
+      'Narratives and content',
+      'Sales and investor stories',
+    ] },
+  ] },
+  { heading: 'Where we help', points: [
+    'Marketing & Sales',
+    'Product & UX',
+    'Leadership & Investors',
+    'Customer Success',
+    'People & Hiring',
+    'Partnerships',
+  ] },
+  { heading: 'What it leads to', points: [
+    'Better recognition',
+    'Stronger trust',
+    'More conversions',
+    'Greater adoption',
+    'Better retention',
+  ] },
+];
+const people = [
+  { name: 'Kedar Nimkar', href: linkedin.kedar, role: 'Design & Product', companies: 'PropertyGuru, Jupiter, BookMyShow, Cleartrip' },
+  { name: 'John Pathrose', href: linkedin.john, role: 'Growth & Communication', companies: 'Microsoft, Intuit, GroupM, StarHub' },
+];
+const ext = { target: '_blank', rel: 'noopener' };
+---
+<BaseLayout {...pageSeo.overview}>
+  <div class="page on-surface">
+    <article class="brief">
+      <header>
+        <h1 class="t-h1">Patterns in short</h1>
+      </header>
+
+      {sections.map((s) => (
+        <section class="block">
+          <h2 class="t-p-bold">{s.heading}</h2>
+          {s.points && <ul class="answer points">{s.points?.map((p) => <li class="t-p">{p}</li>)}</ul>}
+          {s.groups?.map((g) => (
+            <div class="answer group">
+              <h3 class="t-p-bold">{g.heading}</h3>
+              <ul class="points">{g.points.map((p) => <li class="t-p">{p}</li>)}</ul>
+            </div>
+          ))}
+        </section>
+      ))}
+
+      <section class="block">
+        <h2 class="t-p-bold">The people behind Patterns</h2>
+        <ul class="answer points">
+          {people.map((p) => (
+            <li class="t-p">
+              <a class="inline" href={p.href} {...ext}>{p.name}<span class="visually-hidden"> ({labels.newTab})</span></a>
+              {`, ${p.role}. Ex ${p.companies}`}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2 class="t-p-bold">Get in touch</h2>
+        <Button href={routes.email} class="mail">{site.email}</Button>
+      </section>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  /* White straight under the blue header, down to the footer. */
+  .page {
+    flex: 1;
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    padding: var(--rhythm-page-top) var(--rhythm-gutter) var(--rhythm-section);
+  }
+  .brief { max-width: var(--width-post); margin-inline: auto; }
+  header { padding-bottom: var(--rhythm-brief-block); }
+
+  .block { padding-block: var(--rhythm-brief-block); border-top: var(--line-width) solid var(--color-line-on-surface); }
+  .block:last-child { padding-bottom: 0; }
+
+  .answer { margin-top: var(--rhythm-brief-answer); color: var(--color-on-prose); }
+  .points { padding-inline-start: var(--space-5); list-style: disc; }
+  .points li + li { margin-top: var(--rhythm-prose-list); }
+  .points li::marker { color: var(--color-on-surface); }
+  /* What we do: each service is a plain line (body style, ink) with its points under it. */
+  .group h3 { color: var(--color-on-surface); }
+  .group .points { margin-top: var(--rhythm-prose-list); }
+
+  .inline {
+    color: var(--color-on-surface);
+    text-decoration: underline;
+    text-decoration-thickness: var(--underline-width);
+    text-underline-offset: var(--underline-offset);
+  }
+  .inline:hover { color: var(--color-accent); }
+
+  /* The one dark button on the page: full width on phones, its own width from 48rem. */
+  .brief :global(.mail) { width: 100%; margin-top: var(--rhythm-brief-answer); }
+  @media (min-width: 48rem) {
+    .brief :global(.mail) { width: auto; }
+  }
+</style>

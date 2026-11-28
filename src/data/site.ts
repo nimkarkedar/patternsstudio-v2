@@ -76,7 +76,7 @@ export const labels = {
   next: 'Next',
   onLinkedIn: 'on LinkedIn',             // About cards, LinkedIn mark (screen readers)
   studioOnLinkedIn: 'Patterns Studio on LinkedIn', // footer + /contact LinkedIn mark (screen readers)
-  overview: 'Patterns tl;dr',            // footer link to /overview
+  overview: 'Patterns in Short',            // footer link to /overview
   workedAt: (name: string) => `Where ${name.split(' ')[0]} has worked`, // About cards: company logos (screen readers)
 } as const;
 

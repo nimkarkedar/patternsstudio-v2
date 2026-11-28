@@ -58,9 +58,9 @@ export const pageSeo = {
   },
   // /overview: the one-pager sent to prospects (MacBook Air - 40, 2026-11-16). Uses the Home card.
   overview: {
-    title: 'tl;dr',
-    metaTitle: 'Patterns Studio tl;dr — Design Studio in Singapore',
-    description: 'Patterns Studio on one page: who we are, what we do, who we work with and how. An independent design studio in Singapore, serving Southeast Asia and India.',
+    title: 'Patterns in Short',
+    metaTitle: 'Patterns in Short — Design Studio in Singapore',
+    description: 'Patterns Studio on one page: who we are, what we do, where we help and who you’ll work with. A design studio in Singapore, serving Southeast Asia and India.',
     image: home,
     imageAlt: card('An independent design studio.'),
   },
